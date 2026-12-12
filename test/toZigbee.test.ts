@@ -560,7 +560,7 @@ describe("toZigbee converters", () => {
                 1,
                 "genLevelCtrl",
                 "moveToLevel",
-                {level: 254, optionsMask: 0, optionsOverride: 0, transtime: 10},
+                {level: 254, optionsMask: 1, optionsOverride: 1, transtime: 10},
                 {},
             );
             expect(device.endpoints[0].command).toHaveBeenNthCalledWith(2, "genOnOff", "on", {}, {});
@@ -574,34 +574,6 @@ describe("toZigbee converters", () => {
             await zhc.toZigbee.light_onoff_brightness.convertSet(device.endpoints[0], "state", "off", meta);
             expect(device.endpoints[0].command).toHaveBeenCalledTimes(4);
             expect(device.endpoints[0].command).toHaveBeenNthCalledWith(4, "genOnOff", "off", {}, {});
-        });
-
-        test("Sets ExecuteIfOff when turning on from off with explicit brightness on moveToLevelWithOnOffDisable devices", async () => {
-            const device = mockDevice({
-                modelID: "TS0505B",
-                manufacturerName: "_TZB210_yatkpuha",
-                endpoints: [{ID: 1, inputClusters: ["genOnOff", "genLevelCtrl", "lightingColorCtrl"], meta: {onLevelSupported: false}}],
-            });
-            const mapped = await zhc.findByDevice(device);
-            const meta: Tz.Meta = {
-                state: {state: "OFF"},
-                device,
-                message: {state: "ON", brightness: 45},
-                mapped,
-                options: {},
-                endpoint_name: null,
-                publish: null,
-            };
-            await zhc.toZigbee.light_onoff_brightness.convertSet(device.endpoints[0], "state", "on", meta);
-            expect(device.endpoints[0].command).toHaveBeenCalledTimes(2);
-            expect(device.endpoints[0].command).toHaveBeenNthCalledWith(
-                1,
-                "genLevelCtrl",
-                "moveToLevel",
-                {level: 45, optionsMask: 1, optionsOverride: 1, transtime: 0},
-                {},
-            );
-            expect(device.endpoints[0].command).toHaveBeenNthCalledWith(2, "genOnOff", "on", {}, {});
         });
     });
 

@@ -1393,13 +1393,13 @@ export const light_onoff_brightness: Tz.Converter = {
 
             if (typeof meta.state.state === "string" && meta.state.state.toLowerCase() !== targetState) {
                 if (targetState === "on") {
-                    const hasExplicitBrightness = message.brightness != null || message.brightness_percent != null;
-                    const turnOnOptionalParams = omitOptionalLevelAndColorParams
-                        ? null
-                        : hasExplicitBrightness
-                          ? {optionsMask: 1, optionsOverride: 1}
-                          : optionalParams;
-                    const payload = {level: Number(brightness), transtime: transition.time, ...turnOnOptionalParams};
+                    // Set ExecuteIfOff, otherwise the level is ignored as the device is still off
+                    // https://github.com/Koenkk/zigbee2mqtt/issues/34001
+                    const payload = {
+                        level: Number(brightness),
+                        transtime: transition.time,
+                        ...(optionalParams && {optionsMask: 1, optionsOverride: 1}),
+                    };
                     await entity.command("genLevelCtrl", "moveToLevel", payload, utils.getOptions(meta.mapped, entity));
                 }
                 await on_off.convertSet(entity, "state", state, meta);
