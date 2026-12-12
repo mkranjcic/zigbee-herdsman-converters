@@ -270,7 +270,7 @@ describe("lib/tuya", () => {
             await converter.convert(
                 definition,
                 {
-                    data: {},
+                    data: {payloadSize: 163},
                     endpoint,
                     device,
                     meta: {rawData: Buffer.alloc(0)},
@@ -288,7 +288,7 @@ describe("lib/tuya", () => {
             expect(endpoint.command).toHaveBeenCalledWith(
                 "manuSpecificTuya",
                 "mcuGatewayConnectionStatus",
-                {payloadSize: 1, payload: 1},
+                {payloadSize: 163, payload: 1},
                 expect.objectContaining({disableResponse: true, disableDefaultResponse: true}),
             );
         });
