@@ -1393,7 +1393,12 @@ export const light_onoff_brightness: Tz.Converter = {
 
             if (typeof meta.state.state === "string" && meta.state.state.toLowerCase() !== targetState) {
                 if (targetState === "on") {
-                    const payload = {level: Number(brightness), transtime: transition.time, ...optionalParams};
+                    const turnOnOptionalParams = omitOptionalLevelAndColorParams
+                        ? null
+                        : publishBrightness
+                          ? {optionsMask: 1, optionsOverride: 1}
+                          : optionalParams;
+                    const payload = {level: Number(brightness), transtime: transition.time, ...turnOnOptionalParams};
                     await entity.command("genLevelCtrl", "moveToLevel", payload, utils.getOptions(meta.mapped, entity));
                 }
                 await on_off.convertSet(entity, "state", state, meta);
