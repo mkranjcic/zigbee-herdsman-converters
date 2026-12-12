@@ -1136,6 +1136,11 @@ const tzLocal = {
         options: [exposes.options.color_sync()],
         convertSet: async (entity, _key, _value, meta) => {
             const newState: KeyValue = {};
+            // `state` is handled by `tz.on_off`, but zigbee2mqtt can call this converter before it while the light is still
+            // off. The light ignores `moveToLevel` and `moveToColorTemp` while off and the following `on` restores its
+            // previous brightness and color temperature, so turn it on with `moveToLevelWithOnOff`.
+            // https://github.com/Koenkk/zigbee-herdsman-converters/issues/14101
+            const turnOn = utils.isString(meta.message.state) && meta.message.state.toLowerCase() === "on";
 
             // The color mode encodes whether the light is using its white LEDs or its color LEDs
             let colorMode = meta.state.color_mode ?? colorModeLookup[ColorMode.ColorTemp];
@@ -1157,7 +1162,7 @@ const tzLocal = {
 
             // A transition time of 0 would be treated as about 1 second, probably some kind of fallback/default
             // transition time, so for "no transition" we use 1 (tenth of a second).
-            const transtime = typeof meta.message.transition === "number" ? meta.message.transition * 10 : 0.1;
+            const transtime = typeof meta.message.transition === "number" ? Math.round(meta.message.transition * 10) : 1;
 
             // 255 is out of range and switches the light off
             const messageBrightness = "brightness" in meta.message ? Math.min(254, utils.toNumber(meta.message.brightness, "brightness")) : undefined;
@@ -1166,7 +1171,7 @@ const tzLocal = {
                 if (messageBrightness !== undefined) {
                     await entity.command(
                         "genLevelCtrl",
-                        "moveToLevel",
+                        turnOn && messageBrightness > 0 ? "moveToLevelWithOnOff" : "moveToLevel",
                         {level: messageBrightness, transtime, optionsMask: 0, optionsOverride: 0},
                         utils.getOptions(meta.mapped, entity),
                     );
